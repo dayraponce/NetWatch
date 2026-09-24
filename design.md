@@ -34,3 +34,39 @@ The NetWatch MVP will separate major responsibilities across the following Pytho
 * `database_manager.py` will manage SQLite database operations and persistent device data.
 
 This structure reflects the modular architecture defined for the system and keeps networking, data storage, business logic, and user interaction separate.
+
+## Database Design
+
+NetWatch will use a local SQLite relational database to store information about previously detected devices.
+
+### Devices Table
+
+The `devices` table will contain following fields:
+
+| Field | Data Type | Purpose |
+|---|---|---|
+| `id` | INTEGER | Unique identifier for each database record |
+| `ip_address` | TEXT | Most recently detected IP address of the device |
+| `mac_address` | TEXT | MAC address of the device when available |
+| `hostname` | TEXT | Detected hostname of the device when available |
+| `first_seen` | TEXT | Date and time the device was first detected |
+| `last_seen` | TEXT | Date and time the device was most recently detected |
+| `times_seen` | INTEGER | Number of scans in which the device has been detected |
+
+### SQL Schema
+
+```sql
+CREATE TABLE IF NOT EXISTS devices (
+    id INTEGER PRIMARY KEY,
+    ip_address TEXT,
+    mac_address TEXT,
+    hostname TEXT,
+    first_seen TEXT,
+    last_seen TEXT,
+    times_seen INTEGER DEFAULT 1
+);
+```
+
+The `id` field will serve as the primary key and uniquely identify each database record. The IP address will not be used as the permanent identity of a device because devices using DHCP may receive different IP addresses over time.
+
+When a device is detected, NetWatch will first search the database using `SELECT`. If the device is new, NetWatch will create a record using `INSERT`. If the device has previously been detected, NetWatch will use `UPDATE` to update its information, including `last_seen` and `times_seen`.
